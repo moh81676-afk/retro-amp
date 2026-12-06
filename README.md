@@ -11,6 +11,10 @@ A single-file, offline audio player for the browser, inspired by classic desktop
 - Light and dark themes that follow the system setting
 - Keyboard shortcuts: Space play/pause, Z previous, B next, V stop, arrow keys for seek and volume
 
+## Included recitation
+
+`audio/shabib-yusuf.mp3` is an excerpt of Surah Yusuf recited by Sheikh Mohamed Ahmed Shabib, loaded as the default track. You can add your own files on top of it.
+
 ## Run it
 
 Open `index.html` in any modern browser. No build step and no dependencies. Fonts load from Google Fonts when online and fall back to system fonts offline.

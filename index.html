@@ -1,6 +1,6 @@
 <title>Retro Amp</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 /* Layout: two columns on wide screens (player card left, tabbed playlist / equalizer right); one column on phones. */
 :root {
@@ -14,8 +14,8 @@
   --accent2: #f59f00;
   --accent-fg: #ffffff;
   --glow: rgba(232, 89, 12, .16);
-  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-head: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-body: 'Inter', 'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-head: 'Space Grotesk', 'Noto Sans Arabic', 'Inter', system-ui, sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -170,7 +170,7 @@ select { font: inherit; border: 1px solid var(--line); background: var(--surface
         <div class="pill" id="pill">Stopped</div>
       </div>
       <div class="meta">
-        <h2 id="ttl">Nothing playing</h2>
+        <h2 id="ttl" dir="auto">Nothing playing</h2>
         <p id="det">Add files to begin</p>
       </div>
       <div>
@@ -303,7 +303,7 @@ select { font: inherit; border: 1px solid var(--line); background: var(--surface
       li.className = 'row' + (i === cur ? ' cur' + (playing ? ' playing' : '') : '');
       var idx = document.createElement('span'); idx.className = 'idx';
       if (i === cur) idx.innerHTML = '<span class="eqi"><i></i><i></i><i></i></span>'; else idx.textContent = i + 1;
-      var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = t.name; nm.title = t.name;
+      var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = t.name; nm.title = t.name; nm.dir = 'auto';
       var du = document.createElement('span'); du.className = 'du'; du.textContent = t.dur ? fmt(t.dur) : '';
       var rm = document.createElement('button'); rm.className = 'rm'; rm.setAttribute('aria-label', 'Remove ' + t.name);
       rm.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -583,34 +583,9 @@ select { font: inherit; border: 1px solid var(--line); background: var(--surface
   new MutationObserver(function () { readTheme(); startLoop(); drawCurve(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   window.addEventListener('resize', function () { drawCurve(); startLoop(); });
 
-  /* ---------- generated demo track ---------- */
-  function makeDemo() {
-    var sr = 22050, secs = 24, n = sr * secs, buf = new Int16Array(n);
-    var scale = [0, 3, 5, 7, 10, 12, 15, 17], root = 220, step = 0.2, bass = [0, 0, 5, 5, 3, 3, 7, 7];
-    for (var i = 0; i < n; i++) {
-      var t = i / sr, st = Math.floor(t / step), ph = (t % step) / step;
-      var seq = (st * 5 + (st >> 2) * 3) % scale.length;
-      var f = root * Math.pow(2, scale[seq] / 12) * (st % 16 > 11 ? 2 : 1);
-      var env = Math.pow(1 - ph, 1.6);
-      var lead = ((t * f) % 1 < 0.35 ? 1 : -1) * 0.22 * env;
-      var bf = root / 2 * Math.pow(2, bass[(st >> 1) % 8] / 12);
-      var bs = ((t * bf) % 1 < 0.5 ? 1 : -1) * 0.16 * (ph < .85 ? 1 : 0);
-      var hat = (st % 2 === 1 && ph < 0.12) ? (Math.random() * 2 - 1) * 0.12 * (1 - ph / .12) : 0;
-      var kick = (st % 4 === 0 && ph < 0.3) ? Math.sin(2 * Math.PI * (60 + 90 * (1 - ph / .3)) * t) * 0.3 * (1 - ph / .3) : 0;
-      var fade = Math.min(1, t / 0.2, (secs - t) / 0.6);
-      buf[i] = Math.max(-1, Math.min(1, (lead + bs + hat + kick) * fade)) * 32000;
-    }
-    var out = new ArrayBuffer(44 + n * 2), v = new DataView(out);
-    function ws(o, s) { for (var k = 0; k < s.length; k++) v.setUint8(o + k, s.charCodeAt(k)); }
-    ws(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); ws(8, 'WAVE'); ws(12, 'fmt ');
-    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
-    ws(36, 'data'); v.setUint32(40, n * 2, true);
-    for (var m = 0; m < n; m++) v.setInt16(44 + m * 2, buf[m], true);
-    return new Blob([out], { type: 'audio/wav' });
-  }
-  var demo = makeDemo();
-  tracks.push({ name: 'Demo chiptune loop (generated)', url: URL.createObjectURL(demo), dur: 24, size: demo.size });
+  /* ---------- default track: recitation shipped with the page ---------- */
+  var first = { name: '\u0645\u0642\u0637\u0639 \u0645\u0646 \u0633\u0648\u0631\u0629 \u064a\u0648\u0633\u0641 \u00b7 \u0627\u0644\u0634\u064a\u062e \u0645\u062d\u0645\u062f \u0623\u062d\u0645\u062f \u0634\u0628\u064a\u0628', url: 'audio/shabib-yusuf.mp3', dur: 175.3, size: 2805270 };
+  tracks.push(first);
 
   Object.keys(PRESETS).length; sel.value = 'Flat';
   fillRange(vol); fillRange(seek);
